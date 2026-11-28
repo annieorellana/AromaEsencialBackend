@@ -54,6 +54,23 @@ public class GlobalExceptionHandler {
     }
 
     // ==========================================
+    // CREDENCIALES INVÁLIDAS - 401
+    // ==========================================
+
+    @ExceptionHandler(CredencialesInvalidasException.class)
+    public ResponseEntity<ApiError> credencialesInvalidas(
+            CredencialesInvalidasException ex,
+            HttpServletRequest req) {
+
+        return construir(
+                HttpStatus.UNAUTHORIZED,
+                ex.getMessage(),
+                req,
+                List.of()
+        );
+    }
+
+    // ==========================================
     // REGLAS DE NEGOCIO - 400 O 409
     // ==========================================
 

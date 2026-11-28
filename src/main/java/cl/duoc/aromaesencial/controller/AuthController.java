@@ -1,77 +1,51 @@
-
 package cl.duoc.aromaesencial.controller;
+
+import java.net.URI;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.Map;
 
 import cl.duoc.aromaesencial.dto.AuthResponse;
 import cl.duoc.aromaesencial.dto.LoginRequest;
 import cl.duoc.aromaesencial.dto.RefreshResponse;
 import cl.duoc.aromaesencial.dto.RegistroRequest;
-
-import cl.duoc.aromaesencial.model.Rol;
+import cl.duoc.aromaesencial.exception.CredencialesInvalidasException;
+import cl.duoc.aromaesencial.exception.ApiError;
 import cl.duoc.aromaesencial.model.Usuario;
-
-import cl.duoc.aromaesencial.repository.UsuarioRepository;
-
-import cl.duoc.aromaesencial.security.JwtService;
+import cl.duoc.aromaesencial.service.AuthService;
 import cl.duoc.aromaesencial.service.RefreshTokenService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Value;
-
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-
-import org.springframework.security.crypto.password.PasswordEncoder;
-
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * ============================================================
- * AROMAESENCIAL - AUTENTICACION Y SEGURIDAD
- * INTEGRANTE B
- * ============================================================
- *
- * Funcionalidades:
- *
- * 1. Login mediante JWT.
- * 2. Registro de usuarios con rol CLIENTE.
- * 3. Cifrado de contrasenas con BCrypt.
- * 4. Renovacion de JWT mediante refresh token.
- * 5. Rotacion y revocacion de refresh tokens.
- * 6. Logout con eliminacion de cookie.
- * 7. Cookie HttpOnly, SameSite=Lax.
- * 8. Validacion de origen para refresh y logout.
- *
- * La validacion de origen es una defensa adicional
- * y no sustituye una estrategia CSRF completa.
+ * Endpoints públicos de autenticación. La lógica vive en AuthService;
+ * aquí solo se construyen las respuestas HTTP y la cookie HttpOnly.
  */
-
 @RestController
 @RequestMapping("/api/v1/auth")
+@Tag(name = "Autenticación", description = "Login, registro, renovación y cierre de sesión")
 public class AuthController {
 
-    // ======================================
-    // DEPENDENCIAS
-    // ======================================
-
-    private final UsuarioRepository usuarioRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
-    private final RefreshTokenService refreshTokenService;
-
-    // ======================================
-    // CONFIGURACION
-    // ======================================
+    private final AuthService authService;
 
     @Value("${app.cookie.secure:false}")
     private boolean cookieSecure;
@@ -82,66 +56,47 @@ public class AuthController {
     @Value("${app.auth.swagger-origin:http://localhost:8080}")
     private String origenSwagger;
 
-    // ======================================
-    // CONSTRUCTOR
-    // ======================================
-
-    public AuthController(
-            UsuarioRepository usuarioRepository,
-            PasswordEncoder passwordEncoder,
-            JwtService jwtService,
-            RefreshTokenService refreshTokenService) {
-
-        this.usuarioRepository = usuarioRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
-        this.refreshTokenService = refreshTokenService;
+    public AuthController(AuthService authService) {
+        this.authService = authService;
     }
 
-    // ======================================
-    // LOGIN
-    // POST /api/v1/auth/login
-    // ======================================
-
     @PostMapping("/login")
+    @Operation(
+            summary = "Inicia sesión y entrega un JWT",
+            description = "Verifica correo y contraseña con BCrypt. Entrega el JWT en el cuerpo "
+                    + "y un refresh token en cookie HttpOnly. Credenciales inválidas: 401."
+    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "Correo y contraseña de la cuenta",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = LoginRequest.class),
+                    examples = @ExampleObject(
+                            name = "Login de cliente",
+                            value = """
+                                    {
+                                      "correo": "cliente@duoc.cl",
+                                      "password": "Cliente123"
+                                    }
+                                    """
+                    )
+            )
+    )
+    @ApiResponse(responseCode = "200", description = "Sesión iniciada; token Bearer y cookie refreshToken")
+    @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "401", description = "Correo o contraseña incorrectos, o cuenta inactiva",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "403", description = "Acceso denegado por la configuración de seguridad",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     public ResponseEntity<?> login(
             @Valid @RequestBody LoginRequest datos) {
 
-        Optional<Usuario> encontrado =
-                usuarioRepository.findByCorreoIgnoreCase(
-                        datos.correo()
-                );
-
-        if (encontrado.isEmpty()) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body("Correo o contraseña incorrectos");
-        }
-
-        Usuario usuario = encontrado.get();
-
-        // Comprobar que la cuenta este activa
-        if (!Boolean.TRUE.equals(usuario.getActivo())) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body("Correo o contraseña incorrectos");
-        }
-
-        // Verificar contrasena mediante BCrypt
-        if (!passwordEncoder.matches(
-                datos.password(),
-                usuario.getPassword())) {
-
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body("Correo o contraseña incorrectos");
-        }
-
-        // Generar JWT
-        String token = jwtService.generarToken(usuario);
+        Usuario usuario = authService.login(datos);
 
         AuthResponse respuesta = new AuthResponse(
-                token,
+                authService.generarToken(usuario),
                 "Bearer",
                 usuario.getId(),
                 usuario.getNombre(),
@@ -149,213 +104,133 @@ public class AuthController {
                 usuario.getRol().name()
         );
 
-        // Generar refresh token aleatorio
-        String refreshToken =
-                refreshTokenService.crearToken(usuario);
+        String refreshToken = authService.crearRefreshToken(usuario);
 
-        // Entregar JWT y cookie HttpOnly
         return ResponseEntity.ok()
-                .header(
-                        HttpHeaders.SET_COOKIE,
-                        crearCookieRefresh(refreshToken).toString()
-                )
+                .header(HttpHeaders.SET_COOKIE,
+                        crearCookieRefresh(refreshToken).toString())
                 .body(respuesta);
     }
 
-    // ======================================
-    // REGISTRO
-    // POST /api/v1/auth/registro
-    // ======================================
-
     @PostMapping("/registro")
-    public ResponseEntity<?> registro(
+    @Operation(
+            summary = "Registra un nuevo cliente",
+            description = "Alta pública de clientes con RUN, correo permitido y contraseña de 8 a 72 caracteres."
+    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "Datos del nuevo cliente",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = RegistroRequest.class),
+                    examples = @ExampleObject(
+                            name = "Registro de cliente",
+                            value = """
+                                    {
+                                      "run": "17000000-0",
+                                      "nombre": "Ana",
+                                      "apellido": "Pérez",
+                                      "correo": "ana@gmail.com",
+                                      "password": "Cliente123",
+                                      "telefono": "912345678",
+                                      "fechaNacimiento": "2000-01-01",
+                                      "region": "Metropolitana",
+                                      "comuna": "Santiago",
+                                      "direccion": "Av. Principal 123"
+                                    }
+                                    """
+                    )
+            )
+    )
+    @ApiResponse(responseCode = "201", description = "Cliente registrado")
+    @ApiResponse(responseCode = "400", description = "Validación fallida (RUN, correo, contraseña)",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "401", description = "No autenticado",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "403", description = "Acceso denegado",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "409", description = "Correo o RUN ya registrados",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    public ResponseEntity<Map<String, Object>> registro(
             @Valid @RequestBody RegistroRequest datos) {
-
-        String correo = datos.correo()
-                .trim()
-                .toLowerCase();
-
-        String run = datos.run()
-                .replace(".", "")
-                .replace("-", "")
-                .trim()
-                .toUpperCase();
-
-        // Comprobar correo duplicado
-        if (usuarioRepository.existsByCorreoIgnoreCase(correo)) {
-            return ResponseEntity
-                    .status(HttpStatus.CONFLICT)
-                    .body("El correo ya está registrado.");
-        }
-
-        // Comprobar RUN duplicado
-        if (usuarioRepository.existsByRun(run)) {
-            return ResponseEntity
-                    .status(HttpStatus.CONFLICT)
-                    .body("El RUN ya está registrado.");
-        }
-
-        // BCrypt admite hasta 72 bytes
-        int bytes = datos.password()
-                .getBytes(StandardCharsets.UTF_8)
-                .length;
-
-        if (bytes > 72) {
-            return ResponseEntity
-                    .badRequest()
-                    .body(
-                        "La contraseña supera los 72 bytes permitidos."
-                    );
-        }
-
-        // Crear usuario
-        Usuario usuario = new Usuario();
-
-        usuario.setRun(run);
-        usuario.setNombre(datos.nombre().trim());
-        usuario.setApellido(datos.apellido().trim());
-        usuario.setCorreo(correo);
-
-        // Guardar contrasena cifrada
-        usuario.setPassword(
-                passwordEncoder.encode(datos.password())
-        );
-
-        usuario.setTelefono(datos.telefono());
-        usuario.setFechaNacimiento(datos.fechaNacimiento());
-
-        usuario.setRegion(datos.region());
-        usuario.setComuna(datos.comuna());
-        usuario.setDireccion(datos.direccion());
-
-        // El registro publico crea solo CLIENTES
-        usuario.setRol(Rol.CLIENTE);
-        usuario.setActivo(true);
-
-        // Guardar en MySQL
-        Usuario guardado =
-                usuarioRepository.save(usuario);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(Map.of(
-                        "mensaje",
-                        "Usuario registrado correctamente.",
-                        "id",
-                        guardado.getId(),
-                        "correo",
-                        guardado.getCorreo(),
-                        "rol",
-                        guardado.getRol().name()
-                ));
+                .body(authService.registro(datos));
     }
-
-    // ======================================
-    // RENOVAR SESION
-    // POST /api/v1/auth/refresh
-    // ======================================
 
     @PostMapping("/refresh")
+    @Operation(
+            summary = "Renueva la sesión",
+            description = "Rota el refresh token de la cookie HttpOnly y entrega un nuevo JWT. "
+                    + "La cookie anterior queda revocada y no puede reutilizarse."
+    )
+    @ApiResponse(responseCode = "200", description = "JWT renovado y cookie rotada")
+    @ApiResponse(responseCode = "401", description = "Cookie ausente, expirada o ya utilizada",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "403", description = "Origen de la petición no permitido",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     public ResponseEntity<?> refresh(
-            @CookieValue(
-                    name = "refreshToken",
-                    required = false
-            ) String tokenActual,
+            @CookieValue(name = "refreshToken", required = false) String tokenActual,
             HttpServletRequest request) {
 
-        // Validar origen de la solicitud
-        if (!origenPermitido(request)) {
-            return ResponseEntity
-                    .status(HttpStatus.FORBIDDEN)
-                    .body("Origen de solicitud no autorizado.");
-        }
+        validarOrigen(request);
 
-        // Comprobar que exista refresh token
         if (tokenActual == null || tokenActual.isBlank()) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body("No existe una sesión renovable.");
+            throw new CredencialesInvalidasException(
+                    "No existe una sesión renovable.");
         }
 
-        try {
+        RefreshTokenService.ResultadoRotacion resultado =
+                authService.rotar(tokenActual);
 
-            // Revocar el token anterior y generar uno nuevo
-            RefreshTokenService.ResultadoRotacion resultado =
-                    refreshTokenService.rotarToken(tokenActual);
+        RefreshResponse respuesta = new RefreshResponse(
+                authService.generarToken(resultado.usuario()),
+                "Bearer"
+        );
 
-            // Generar nuevo JWT de acceso
-            String nuevoJwt =
-                    jwtService.generarToken(resultado.usuario());
-
-            RefreshResponse respuesta =
-                    new RefreshResponse(
-                            nuevoJwt,
-                            "Bearer"
-                    );
-
-            // Actualizar cookie de renovacion
-            return ResponseEntity.ok()
-                    .header(
-                            HttpHeaders.SET_COOKIE,
-                            crearCookieRefresh(
-                                    resultado.nuevoRefreshToken()
-                            ).toString()
-                    )
-                    .body(respuesta);
-
-        } catch (IllegalArgumentException ex) {
-
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body("La sesión no se puede renovar.");
-        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE,
+                        crearCookieRefresh(resultado.nuevoRefreshToken()).toString())
+                .body(respuesta);
     }
 
-    // ======================================
-    // CERRAR SESION
-    // POST /api/v1/auth/logout
-    // ======================================
-
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(
-            @CookieValue(
-                    name = "refreshToken",
-                    required = false
-            ) String tokenActual,
+    @Operation(
+            summary = "Cierra la sesión",
+            description = "Revoca el refresh token y elimina la cookie HttpOnly del navegador."
+    )
+    @ApiResponse(responseCode = "204", description = "Sesión cerrada; cookie eliminada")
+    @ApiResponse(responseCode = "401", description = "No autenticado",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "403", description = "Origen de la petición no permitido",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    public ResponseEntity<Void> logout(
+            @CookieValue(name = "refreshToken", required = false) String tokenActual,
             HttpServletRequest request) {
 
-        // Validar origen de la solicitud
-        if (!origenPermitido(request)) {
-            return ResponseEntity
-                    .status(HttpStatus.FORBIDDEN)
-                    .body("Origen de solicitud no autorizado.");
-        }
+        validarOrigen(request);
 
-        // Revocar refresh token en MySQL
-        if (tokenActual != null && !tokenActual.isBlank()) {
-            refreshTokenService.revocarToken(tokenActual);
-        }
+        authService.revocar(tokenActual);
 
-        // Eliminar cookie del navegador
-        return ResponseEntity
-                .noContent()
-                .header(
-                        HttpHeaders.SET_COOKIE,
-                        eliminarCookieRefresh().toString()
-                )
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE,
+                        eliminarCookieRefresh().toString())
                 .build();
     }
 
-    // ======================================
-    // VALIDACION DE ORIGEN
-    // ======================================
+    /** El origen no permitido es una respuesta 403, no 401. */
+    private void validarOrigen(HttpServletRequest request) {
+        if (!origenPermitido(request)) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Origen de solicitud no autorizado.");
+        }
+    }
 
-    private boolean origenPermitido(
-            HttpServletRequest request) {
+    private boolean origenPermitido(HttpServletRequest request) {
 
         String origen = request.getHeader("Origin");
 
-        // Si falta Origin, intentar con Referer
         if (origen == null || origen.isBlank()) {
 
             String referer = request.getHeader("Referer");
@@ -365,16 +240,13 @@ public class AuthController {
             }
 
             try {
-
                 URI uri = URI.create(referer);
 
-                if (uri.getScheme() == null
-                        || uri.getHost() == null) {
+                if (uri.getScheme() == null || uri.getHost() == null) {
                     return false;
                 }
 
-                origen = uri.getScheme()
-                        + "://" + uri.getHost();
+                origen = uri.getScheme() + "://" + uri.getHost();
 
                 if (uri.getPort() != -1) {
                     origen += ":" + uri.getPort();
@@ -387,25 +259,17 @@ public class AuthController {
 
         final String origenSolicitud = origen;
 
-        // Permitir Swagger local
         if (origenSwagger.equals(origenSolicitud)) {
             return true;
         }
 
-        // Permitir los origenes configurados para React
         return Arrays.stream(origenesPermitidos.split(","))
                 .map(String::trim)
                 .filter(valor -> !valor.isEmpty())
                 .anyMatch(origenSolicitud::equals);
     }
 
-    // ======================================
-    // CREAR COOKIE HTTPONLY
-    // ======================================
-
-    private ResponseCookie crearCookieRefresh(
-            String token) {
-
+    private ResponseCookie crearCookieRefresh(String token) {
         return ResponseCookie
                 .from("refreshToken", token)
                 .httpOnly(true)
@@ -416,12 +280,7 @@ public class AuthController {
                 .build();
     }
 
-    // ======================================
-    // ELIMINAR COOKIE HTTPONLY
-    // ======================================
-
     private ResponseCookie eliminarCookieRefresh() {
-
         return ResponseCookie
                 .from("refreshToken", "")
                 .httpOnly(true)
