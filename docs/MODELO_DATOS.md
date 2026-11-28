@@ -1,10 +1,12 @@
 # Modelo de datos — AromaEsencial
 
 Basado en la Figura 1 del enunciado: `USUARIO → BOLETA → DETALLE_BOLETA ← PRODUCTO ← CATEGORIA`.
+Se agregó `REFRESH_TOKEN` para la renovación de sesiones JWT (no estaba en la figura original).
 
 ```mermaid
 erDiagram
     USUARIO ||--o{ BOLETA : "realiza"
+    USUARIO ||--o{ REFRESH_TOKEN : "renueva sesión"
     BOLETA ||--|{ DETALLE_BOLETA : "contiene"
     PRODUCTO ||--o{ DETALLE_BOLETA : "se vende en"
     CATEGORIA ||--o{ PRODUCTO : "agrupa"
@@ -70,16 +72,31 @@ erDiagram
 | precio_unitario | INT | NOT NULL (precio al momento de la compra) |
 | subtotal | INT | NOT NULL |
 
+### REFRESH_TOKEN (agregada para la sesión JWT)
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| id | BIGINT | PK, autoincremental |
+| token_hash | VARCHAR(64) | NOT NULL, UNIQUE; SHA-256 del token (nunca se guarda el token en texto plano) |
+| usuario_id | BIGINT | FK → USUARIO, NOT NULL |
+| fecha_expiracion | TIMESTAMP | NOT NULL (7 días) |
+| revocado | BOOLEAN | NOT NULL, por defecto false (se marca al rotar el token) |
+
 ## Equivalencias con el frontend actual (localStorage → BD)
 
 | Frontend (JS) | Backend (Java / BD) |
 |---|---|
 | `producto.id` (slug `'dark-cedar'`) | `producto.id` numérico; el slug deja de existir |
 | `producto.codigo` | `producto.codigo` |
-| `producto.categoria` (texto) | `producto.categoria` (objeto `{id, nombre}`) |
+| `producto.categoria` (texto) | `producto.categoriaId` + `producto.categoriaNombre` en `ProductoResponse` |
 | `rol: 'admin' / 'cliente'` | `rol: ADMINISTRADOR / VENDEDOR / CLIENTE` |
 | `orden.estado: 'En preparación'` | `estado: EN_PREPARACION` (etiqueta en `EstadoBoleta.getEtiqueta()`) |
 | `orden.productos[]` | `boleta.detalles[]` |
 | `usuario.password` (texto plano) | `usuario.password` (hash BCrypt, nunca se devuelve) |
 
 El frontend deberá convertir entre las etiquetas visibles y los valores del enum al llamar a la API.
+
+## Concurrencia
+
+`ProductoRepository.findByIdForUpdate(id)` usa `PESSIMISTIC_WRITE`. `BoletaService` lo invoca al
+descontar stock en `crear(...)` y al devolverlo cuando una boleta pasa a `CANCELADA`, dentro de la
+misma transacción `@Transactional`, para que dos compras simultáneas no vendan la misma unidad.

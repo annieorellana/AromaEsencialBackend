@@ -3,86 +3,97 @@
 Backend REST de la tienda de perfumes **AromaEsencial** · DSY1104 Desarrollo Fullstack II · Evaluación Parcial 3.
 Frontend: repositorio `AromaEsencialReact`.
 
-**Stack:** Java 17 · Spring Boot 3.5 · Spring Data JPA · Spring Security + JWT · MySQL · Swagger (springdoc) · Maven.
+**Stack:** Java 17 · Spring Boot 3.5 · Spring Data JPA · Spring Security + JWT · MySQL/H2 · Swagger (springdoc) · Maven Wrapper.
 
 ## Cómo ejecutarlo
 
-> El proyecto incluye Maven Wrapper: **no hace falta instalar Maven**, solo tener JDK 17 o superior.
-> En Windows usar `.\mvnw.cmd` en vez de `mvn` (en Linux/Mac, `./mvnw`). En PowerShell, los parámetros `-D...` van entre comillas.
+> No hace falta instalar Maven. En Windows usa `.\mvnw.cmd` (en Linux/Mac, `./mvnw`).
 
-### Opción A — sin instalar nada más (base H2 en memoria)
-```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=h2
+### 1. Configurar secretos
+
+Copia `.env.example` como referencia y define **`JWT_SECRET`** (obligatorio, mínimo 32 caracteres).
+El backend **no arranca sin esa variable**; no hay secreto por defecto y `.env` está ignorado por Git.
+
+```powershell
+$env:JWT_SECRET = "una-cadena-aleatoria-de-al-menos-32-caracteres"
+$env:DB_USER = "root"
+$env:DB_PASSWORD = "tu_clave"
 ```
 
-### Opción B — con MySQL
-1. Tener MySQL corriendo en el puerto 3306 (la base `aromaesencial` se crea sola).
-2. Definir las variables (o dejar los valores por defecto de `application.properties`):
-   ```bash
-   export DB_USER=root
-   export DB_PASSWORD=tu_clave
-   ```
-3. `mvn spring-boot:run`
+### 2. Opción A — base H2 en memoria (sin MySQL)
 
-Al iniciar, el `DataSeeder` carga categorías, 16 perfumes y usuarios de demostración.
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
+
+### 3. Opción B — MySQL
+
+Con MySQL en el puerto 3306 (la base `aromaesencial` se crea sola):
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Al iniciar, el `DataSeeder` carga 3 categorías, 16 perfumes y un usuario por rol.
 
 | Qué | URL |
 |---|---|
 | Swagger UI | http://localhost:8080/swagger-ui.html |
-| Estado de la API | http://localhost:8080/api/v1/estado |
-| Consola H2 (solo perfil h2) | http://localhost:8080/h2-console (JDBC: `jdbc:h2:mem:aromaesencial`, usuario `sa`) |
+| OpenAPI JSON | http://localhost:8080/v3/api-docs |
+| Estado de la API (público) | http://localhost:8080/api/v1/estado |
+| Consola H2 (solo perfil h2) | http://localhost:8080/h2-console (`jdbc:h2:mem:aromaesencial`, usuario `sa`) |
 
-**Usuarios de demostración (solo desarrollo):** `admin@duoc.cl / admin123` · `vendedor@duoc.cl / vendedor123` · `cliente@duoc.cl / cliente123`
+**Usuarios de demostración (solo desarrollo):** `admin@duoc.cl / admin123` · `vendedor@duoc.cl / vendedor123` · `cliente@duoc.cl / cliente123`.
 
 ### Pruebas
-```bash
-mvn test
+
+```powershell
+.\mvnw.cmd -B clean test
 ```
+
+Estado verificado: **71 pruebas, 0 fallos, 0 errores** (JUnit 5 + Mockito + MockMvc/H2).
+
+## Seguridad y contrato
+
+- `POST /api/v1/auth/login` devuelve `{ token, tipo, id, nombre, correo, rol }` y cookie `refreshToken` HttpOnly.
+- `POST /api/v1/auth/refresh` rota esa cookie y entrega un JWT nuevo; requiere un origen permitido.
+- `POST /api/v1/auth/logout` revoca la cookie y la elimina del navegador.
+- Todas las respuestas de error usan `ApiError`: `timestamp`, `status`, `error`, `mensaje`, `ruta`, `detalles[]`.
+- Contraseñas BCrypt; RUN con módulo 11; correos solo `@duoc.cl`, `@profesor.duoc.cl` y `@gmail.com`.
+- Stock con bloqueo pesimista (`PESSIMISTIC_WRITE`) al crear o cancelar boletas.
+- Matriz de roles y ejemplos JSON en `docs/CONTRATO_API.md`; esquema en `docs/MODELO_DATOS.md`.
 
 ## Estructura
 
 ```
 src/main/java/cl/duoc/aromaesencial
-├── AromaEsencialApplication.java
 ├── config/        ApiPaths, CorsConfig, OpenApiConfig, SecurityConfig, DataSeeder
-├── controller/    EstadoController, CategoriaController, ProductoController (+ Partes 3 y 4)
-├── exception/     ApiError, GlobalExceptionHandler, RecursoNoEncontradoException, ReglaNegocioException
+├── controller/    Estado, Auth, Usuario, Categoria, Producto, Boleta
+├── exception/     ApiError, GlobalExceptionHandler, CredencialesInvalidasException, ...
 ├── model/         Usuario, Boleta, DetalleBoleta, Producto, Categoria, Rol, EstadoBoleta
-├── repository/    un JpaRepository por entidad
-├── service/       CategoriaService, ProductoService (+ Partes 3 y 4)
-├── dto/           Request/Response de categorías y productos (+ Partes 3 y 4)  ← los controladores NO exponen entidades
-└── security/      (Parte 4)  JwtService, filtro JWT, UserDetailsService
-
-frontend-catalogo/src/api/   httpClient.js y catalogoApi.js para copiar al proyecto React
+├── repository/    un JpaRepository por entidad (incluye bloqueo de stock)
+├── service/       AuthService, RefreshTokenService, UsuarioService, BoletaService, ...
+├── validation/    @RunChileno, @CorreoPermitido, ValidadorChileno
+└── security/      JwtService, JwtAuthenticationFilter, SecurityErrorHandler, BoletaSecurityService
 ```
 
-## Convenciones del equipo
+Los controladores trabajan con DTOs: nunca exponen entidades ni contraseñas.
 
-- Rutas siempre con `ApiPaths` (`/api/v1/...`). Controladores con `@Tag` y `@Operation` para Swagger.
-- Servicios lanzan `RecursoNoEncontradoException` (404) o `ReglaNegocioException` (400/409); el handler global arma la respuesta.
-- Los controladores trabajan con **DTOs**, nunca con las entidades (sobre todo `Usuario`, por la contraseña).
-- Detalles de la división en `docs/DIVISION_EQUIPO.md`, esquema de BD en `docs/MODELO_DATOS.md` y endpoints acordados en `docs/CONTRATO_API.md`.
+## Equipo
 
-## Conectar el frontend React (resumen)
+Participación confirmada y trazabilidad de identidades en `.mailmap` y `docs/DIVISION_EQUIPO.md`:
 
-Copiar la carpeta `frontend-catalogo/src/api/` de este repo a `AromaEsencialReact/src/api/` (trae `httpClient.js` y `catalogoApi.js`). Versión resumida de `httpClient.js`:
+| Integrante | Responsable principal |
+|---|---|
+| Anastasia Orellana | Base del backend y README |
+| Tamara Gutiérrez | Integración React–Spring del catálogo, CRUD de usuarios y pruebas |
+| Martina Aedo | Boletas/órdenes, vista vendedor, dashboard, PRs y merges |
+| Natalia Yañez | JWT, seguridad por roles, sesiones y rutas protegidas |
 
-```js
-export const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api/v1';
+> Equipo de 4 integrantes, con autorización del docente. La evidencia de autorización se solicita en `Proyecto/evidencias/`.
 
-export async function http(ruta, { metodo = 'GET', cuerpo, token } = {}) {
-  const respuesta = await fetch(`${API_URL}${ruta}`, {
-    method: metodo,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: cuerpo ? JSON.stringify(cuerpo) : undefined,
-  });
-  const datos = await respuesta.json().catch(() => null);
-  if (!respuesta.ok) throw new Error(datos?.mensaje || 'Error al comunicarse con el servidor');
-  return datos;
-}
-```
+## Conexión con el frontend
 
-Primera prueba de integración: `http('/estado')` debe devolver `{ estado: "OK", ... }` (si falla por CORS, revisar `app.cors.allowed-origins`).
+El cliente React debe enviar `Authorization: Bearer <token>` en las rutas protegidas y usar
+`credentials: 'include'` para la cookie de renovación. Base de la API: `http://localhost:8080/api/v1`.
+La prueba mínima de integración es `GET /estado`, que es pública.
