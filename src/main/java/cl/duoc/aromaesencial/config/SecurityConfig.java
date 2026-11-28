@@ -2,6 +2,7 @@
 package cl.duoc.aromaesencial.config;
 
 import cl.duoc.aromaesencial.security.JwtAuthenticationFilter;
+import cl.duoc.aromaesencial.security.SecurityErrorHandler;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -52,11 +53,14 @@ public class SecurityConfig {
     // ======================================
 
     private final JwtAuthenticationFilter jwtFilter;
+    private final SecurityErrorHandler securityErrorHandler;
 
     public SecurityConfig(
-            JwtAuthenticationFilter jwtFilter) {
+            JwtAuthenticationFilter jwtFilter,
+            SecurityErrorHandler securityErrorHandler) {
 
         this.jwtFilter = jwtFilter;
+        this.securityErrorHandler = securityErrorHandler;
     }
 
     // ======================================
@@ -94,6 +98,12 @@ public class SecurityConfig {
 
                 .requestMatchers(
                     "/api/v1/auth/**"
+                ).permitAll()
+
+                // Estado del servicio: público según contrato y README.
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/estado"
                 ).permitAll()
 
                 // ==============================
@@ -229,6 +239,15 @@ public class SecurityConfig {
                 // ==============================
 
                 .anyRequest().authenticated()
+            )
+
+            // ==================================
+            // 401 / 403 CON CUERPO ApiError
+            // ==================================
+
+            .exceptionHandling(errores -> errores
+                .authenticationEntryPoint(securityErrorHandler)
+                .accessDeniedHandler(securityErrorHandler)
             )
 
             // ==================================
