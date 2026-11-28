@@ -5,9 +5,12 @@ import java.util.List;
 import cl.duoc.aromaesencial.config.ApiPaths;
 import cl.duoc.aromaesencial.dto.CategoriaRequest;
 import cl.duoc.aromaesencial.dto.CategoriaResponse;
+import cl.duoc.aromaesencial.exception.ApiError;
 import cl.duoc.aromaesencial.service.CategoriaService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -25,14 +28,16 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * CRUD de categorías.
- *
- * TODO (Parte 4): GET públicos; POST/PUT/DELETE solo ADMINISTRADOR (se define en SecurityConfig o con
- * &#64;PreAuthorize("hasRole('ADMINISTRADOR')")).
+ * CRUD de categorías. Las lecturas son públicas; las escrituras están restringidas
+ * a ADMINISTRADOR en SecurityConfig. Las respuestas de error usan ApiError.
  */
 @RestController
 @RequestMapping(ApiPaths.CATEGORIAS)
 @Tag(name = "Categorías", description = "Gestión de las categorías de perfumes (Hombre, Mujer, Unisex...)")
+@ApiResponse(responseCode = "401", description = "Sin token o token inválido",
+        content = @Content(schema = @Schema(implementation = ApiError.class)))
+@ApiResponse(responseCode = "403", description = "Se requiere rol ADMINISTRADOR",
+        content = @Content(schema = @Schema(implementation = ApiError.class)))
 public class CategoriaController {
 
     private final CategoriaService categoriaService;

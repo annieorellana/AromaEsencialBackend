@@ -5,9 +5,12 @@ import java.util.List;
 import cl.duoc.aromaesencial.config.ApiPaths;
 import cl.duoc.aromaesencial.dto.ProductoRequest;
 import cl.duoc.aromaesencial.dto.ProductoResponse;
+import cl.duoc.aromaesencial.exception.ApiError;
 import cl.duoc.aromaesencial.service.ProductoService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -26,14 +29,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * CRUD del catálogo de productos.
- *
- * TODO (Parte 4): GET (listar/detalle/ofertas) públicos; /stock-critico y POST/PUT/DELETE solo ADMINISTRADOR;
- * el VENDEDOR solo puede consultar (GET) productos.
+ * CRUD del catálogo de productos. Lecturas públicas; /stock-critico y escrituras
+ * restringidas a ADMINISTRADOR en SecurityConfig. Errores en formato ApiError.
  */
 @RestController
 @RequestMapping(ApiPaths.PRODUCTOS)
 @Tag(name = "Productos", description = "Gestión del catálogo de perfumes")
+@ApiResponse(responseCode = "401", description = "Sin token o token inválido",
+        content = @Content(schema = @Schema(implementation = ApiError.class)))
+@ApiResponse(responseCode = "403", description = "Se requiere rol ADMINISTRADOR",
+        content = @Content(schema = @Schema(implementation = ApiError.class)))
 public class ProductoController {
 
     private final ProductoService productoService;

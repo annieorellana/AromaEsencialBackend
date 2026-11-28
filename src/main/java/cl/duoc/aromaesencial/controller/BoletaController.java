@@ -7,6 +7,7 @@ import cl.duoc.aromaesencial.config.ApiPaths;
 import cl.duoc.aromaesencial.dto.BoletaResponse;
 import cl.duoc.aromaesencial.dto.CambiarEstadoBoletaRequest;
 import cl.duoc.aromaesencial.dto.CrearBoletaRequest;
+import cl.duoc.aromaesencial.exception.ApiError;
 import cl.duoc.aromaesencial.service.BoletaService;
 import cl.duoc.aromaesencial.security.BoletaSecurityService;
 
@@ -28,6 +29,11 @@ import org.springframework.web.bind.annotation.*;
 @Tag(
     name = "Boletas",
     description = "Gestión de órdenes de compra"
+)
+@ApiResponse(
+    responseCode = "401",
+    description = "Sin token o token inválido",
+    content = @Content(schema = @Schema(implementation = ApiError.class))
 )
 public class BoletaController {
 
