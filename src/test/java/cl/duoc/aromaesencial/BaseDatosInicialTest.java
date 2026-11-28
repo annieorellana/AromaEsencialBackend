@@ -3,7 +3,12 @@ package cl.duoc.aromaesencial;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import jakarta.persistence.LockModeType;
+
+import org.springframework.data.jpa.repository.Lock;
 
 import cl.duoc.aromaesencial.model.Rol;
 import cl.duoc.aromaesencial.model.Usuario;
@@ -41,6 +46,20 @@ class BaseDatosInicialTest {
         assertFalse(productoRepository.findStockCritico().isEmpty());
         productoRepository.findStockCritico()
                 .forEach(p -> assertTrue(p.getStock() <= p.getStockCritico()));
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void productoRepositoryBloqueaLaFilaParaActualizarStock() throws Exception {
+        var metodo = ProductoRepository.class.getMethod(
+                "findByIdForUpdate", Long.class);
+        Lock bloqueo = metodo.getAnnotation(Lock.class);
+
+        assertNotNull(bloqueo);
+        assertEquals(LockModeType.PESSIMISTIC_WRITE, bloqueo.value());
+
+        Long id = productoRepository.findAll().get(0).getId();
+        assertTrue(productoRepository.findByIdForUpdate(id).isPresent());
     }
 
     @Test

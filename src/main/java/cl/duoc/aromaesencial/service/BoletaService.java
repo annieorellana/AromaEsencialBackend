@@ -82,7 +82,7 @@ public class BoletaService {
 
         for (ItemBoletaRequest item : request.items()) {
 
-            Producto producto = buscarProducto(item.productoId());
+            Producto producto = buscarProductoParaActualizar(item.productoId());
 
             validarStock(producto, item.cantidad());
 
@@ -203,9 +203,13 @@ public class BoletaService {
                                 id));
     }
 
-    private Producto buscarProducto(Long id) {
+    /**
+     * Busca el producto con bloqueo pesimista: la fila queda reservada hasta que
+     * termine la transacción de la boleta, para no descontar dos veces el mismo stock.
+     */
+    private Producto buscarProductoParaActualizar(Long id) {
 
-        return productoRepository.findById(id)
+        return productoRepository.findByIdForUpdate(id)
                 .orElseThrow(() ->
                         new RecursoNoEncontradoException(
                                 "Producto",
@@ -307,7 +311,10 @@ public class BoletaService {
 
         for (DetalleBoleta detalle : boleta.getDetalles()) {
 
-            Producto producto = detalle.getProducto();
+            // También se bloquea al devolver stock al cancelar.
+            Producto producto = productoRepository
+                    .findByIdForUpdate(detalle.getProducto().getId())
+                    .orElse(detalle.getProducto());
 
             producto.setStock(
                     producto.getStock()

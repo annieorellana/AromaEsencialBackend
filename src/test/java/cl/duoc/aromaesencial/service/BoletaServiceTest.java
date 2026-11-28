@@ -90,7 +90,7 @@ class BoletaServiceTest {
                 58000,
                 24);
 
-        when(productoRepository.findById(2L))
+        when(productoRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(producto));
 
         CrearBoletaRequest request = crearRequest(
@@ -100,6 +100,9 @@ class BoletaServiceTest {
 
         BoletaResponse respuesta =
                 boletaService.crear(request);
+
+        verify(productoRepository)
+                .findByIdForUpdate(2L);
 
         assertEquals(
                 58000,
@@ -135,7 +138,7 @@ class BoletaServiceTest {
                 58000,
                 24);
 
-        when(productoRepository.findById(2L))
+        when(productoRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(producto));
 
         CrearBoletaRequest request = crearRequest(
@@ -176,7 +179,7 @@ class BoletaServiceTest {
                 58000,
                 24);
 
-        when(productoRepository.findById(2L))
+        when(productoRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(producto));
 
         CrearBoletaRequest request = crearRequest(
@@ -217,7 +220,7 @@ class BoletaServiceTest {
                 58000,
                 24);
 
-        when(productoRepository.findById(2L))
+        when(productoRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(producto));
 
         CrearBoletaRequest request = crearRequest(
@@ -265,7 +268,7 @@ class BoletaServiceTest {
                         58000,
                         stock);
 
-        when(productoRepository.findById(2L))
+        when(productoRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(producto));
 
         CrearBoletaRequest request =
@@ -302,7 +305,7 @@ class BoletaServiceTest {
                 58000,
                 21);
 
-        when(productoRepository.findById(2L))
+        when(productoRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(producto));
 
         CrearBoletaRequest request =
@@ -334,7 +337,7 @@ class BoletaServiceTest {
                 58000,
                 24);
 
-        when(productoRepository.findById(2L))
+        when(productoRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(producto));
 
         CrearBoletaRequest request =
@@ -370,7 +373,7 @@ class BoletaServiceTest {
                         58000,
                         stock);
 
-        when(productoRepository.findById(2L))
+        when(productoRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(producto));
 
         CrearBoletaRequest crearRequest =
