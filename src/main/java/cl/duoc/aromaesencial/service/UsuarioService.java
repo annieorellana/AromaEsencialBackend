@@ -19,6 +19,7 @@ import cl.duoc.aromaesencial.model.Rol;
 import cl.duoc.aromaesencial.model.Usuario;
 import cl.duoc.aromaesencial.repository.BoletaRepository;
 import cl.duoc.aromaesencial.repository.UsuarioRepository;
+import cl.duoc.aromaesencial.validation.ValidadorChileno;
 
 @Service
 public class UsuarioService {
@@ -379,9 +380,18 @@ public class UsuarioService {
             );
         }
 
-        return run.trim()
+        String normalizado = run.trim()
                 .replaceAll("[.\\-\\s]", "")
                 .toUpperCase(Locale.ROOT);
+
+        if (!ValidadorChileno.runValido(normalizado)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El RUN no es válido"
+            );
+        }
+
+        return normalizado;
     }
 
     // ==========================================

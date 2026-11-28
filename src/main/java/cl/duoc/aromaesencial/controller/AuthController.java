@@ -127,7 +127,7 @@ public class AuthController {
                             name = "Registro de cliente",
                             value = """
                                     {
-                                      "run": "17000000-0",
+                                      "run": "17000000-5",
                                       "nombre": "Ana",
                                       "apellido": "Pérez",
                                       "correo": "ana@gmail.com",

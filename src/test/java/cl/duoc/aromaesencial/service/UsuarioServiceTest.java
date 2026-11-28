@@ -70,7 +70,7 @@ class UsuarioServiceTest {
         usuario = new Usuario();
 
         usuario.setId(1L);
-        usuario.setRun("12345678-9");
+        usuario.setRun("12345678-5");
         usuario.setNombre("Tamara");
         usuario.setApellido("Prueba");
         usuario.setCorreo("tamara@prueba.cl");
@@ -155,7 +155,7 @@ class UsuarioServiceTest {
         assertEquals(1L, resultado.id());
 
         assertEquals(
-                "12345678-9",
+                "12345678-5",
                 resultado.run()
         );
     }
@@ -190,7 +190,7 @@ class UsuarioServiceTest {
     void crearUsuarioCorrectamente() {
 
         UsuarioRequest request = crearRequest(
-                "12345678-9",
+                "12345678-5",
                 "tamara@prueba.cl",
                 "clave123"
         );
@@ -239,7 +239,7 @@ class UsuarioServiceTest {
     void noPermiteCrearRunDuplicado() {
 
         UsuarioRequest request = crearRequest(
-                "12345678-9",
+                "12345678-5",
                 "nuevo@prueba.cl",
                 "clave123"
         );
@@ -247,11 +247,11 @@ class UsuarioServiceTest {
         // CORRECCIÓN:
         // UsuarioService normaliza el RUN.
         //
-        // "12345678-9" se transforma
-        // en "123456789" antes de consultar
+        // "12345678-5" se transforma
+        // en "123456785" antes de consultar
         // al repositorio.
 
-        when(usuarioRepository.existsByRun("123456789"))
+        when(usuarioRepository.existsByRun("123456785"))
                 .thenReturn(true);
 
         ResponseStatusException error =
@@ -277,7 +277,7 @@ class UsuarioServiceTest {
     void noPermiteCrearCorreoDuplicado() {
 
         UsuarioRequest request = crearRequest(
-                "98765432-1",
+                "98765432-5",
                 "tamara@prueba.cl",
                 "clave123"
         );
@@ -311,7 +311,7 @@ class UsuarioServiceTest {
     void noPermiteCrearSinContrasena() {
 
         UsuarioRequest request = crearRequest(
-                "98765432-1",
+                "98765432-5",
                 "nuevo@prueba.cl",
                 ""
         );
@@ -339,7 +339,7 @@ class UsuarioServiceTest {
     void actualizarUsuarioCorrectamente() {
 
         UsuarioRequest request = crearRequest(
-                "12345678-9",
+                "12345678-5",
                 "tamara@prueba.cl",
                 ""
         );
@@ -381,7 +381,7 @@ class UsuarioServiceTest {
     void actualizarConNuevaContrasena() {
 
         UsuarioRequest request = crearRequest(
-                "12345678-9",
+                "12345678-5",
                 "tamara@prueba.cl",
                 "nuevaClave123"
         );
