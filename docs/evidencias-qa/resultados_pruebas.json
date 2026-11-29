@@ -1,0 +1,413 @@
+{
+  "fecha": "2026-11-29T19:20:50",
+  "base_url": "http://localhost:8080",
+  "perfil": "servidor ya en ejecución (perfil por defecto / MySQL)",
+  "total_casos": 25,
+  "casos_pasados": 25,
+  "resultados": [
+    {
+      "id": "AUTH-01",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "rol": "ANÓNIMO",
+      "datos": {
+        "correo": "admin@duoc.cl",
+        "password": "admin123"
+      },
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 550,
+      "detalle": "",
+      "respuestaTexto": "{\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBkdW9jLmNsIiwicm9sIjoiQURNSU5JU1RSQURPUiIsImlhdCI6MTc5NTk5MDg0NCwiZXhwIjoxNzk1OTk0NDQ0fQ.-RNvU5ScBisOZkGNL7laKUl_e8U-0FywKUx1f9wwnbA\",\"tipo\":\"Bearer\",\"id\":1,\"nombre\":\"Administrador\",\"correo\":\"admin@duoc.cl\",\"rol\":\"ADMINISTRADOR\"}"
+    },
+    {
+      "id": "AUTH-02",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "rol": "ANÓNIMO",
+      "datos": {
+        "correo": "vendedor@duoc.cl",
+        "password": "vendedor123"
+      },
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 148,
+      "detalle": "",
+      "respuestaTexto": "{\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ2ZW5kZWRvckBkdW9jLmNsIiwicm9sIjoiVkVOREVET1IiLCJpYXQiOjE3OTU5OTA4NDQsImV4cCI6MTc5NTk5NDQ0NH0.rP4WkrVlP3yJMWL95eddOEdwnbvij-fu-549FY_m7CA\",\"tipo\":\"Bearer\",\"id\":2,\"nombre\":\"Vendedor\",\"correo\":\"vendedor@duoc.cl\",\"rol\":\"VENDEDOR\"}"
+    },
+    {
+      "id": "AUTH-03",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "rol": "ANÓNIMO",
+      "datos": {
+        "correo": "cliente@duoc.cl",
+        "password": "cliente123"
+      },
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 214,
+      "detalle": "",
+      "respuestaTexto": "{\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjbGllbnRlQGR1b2MuY2wiLCJyb2wiOiJDTElFTlRFIiwiaWF0IjoxNzk1OTkwODQ0LCJleHAiOjE3OTU5OTQ0NDR9.EAnV8vZoklFz5aNxxnb5pbOTYO859J-yEuEopwV0njs\",\"tipo\":\"Bearer\",\"id\":3,\"nombre\":\"Cliente\",\"correo\":\"cliente@duoc.cl\",\"rol\":\"CLIENTE\"}"
+    },
+    {
+      "id": "AUTH-04",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "rol": "ANÓNIMO",
+      "datos": {
+        "correo": "admin@duoc.cl",
+        "password": "incorrecta"
+      },
+      "esperado": "401",
+      "obtenido": 401,
+      "ok": true,
+      "ms": 477,
+      "detalle": "",
+      "respuestaTexto": "{\"timestamp\":\"2026-11-29T19:20:45.2057512\",\"status\":401,\"error\":\"Unauthorized\",\"mensaje\":\"Correo o contraseña incorrectos\",\"ruta\":\"/api/v1/auth/login\",\"detalles\":[]}"
+    },
+    {
+      "id": "SEG-01",
+      "method": "GET",
+      "path": "/api/v1/productos/stock-critico",
+      "rol": "ANÓNIMO",
+      "datos": null,
+      "esperado": "401",
+      "obtenido": 401,
+      "ok": true,
+      "ms": 7,
+      "detalle": "",
+      "respuestaTexto": "{\"timestamp\":\"2026-11-29T19:20:45.222296\",\"status\":401,\"error\":\"Unauthorized\",\"mensaje\":\"Debes iniciar sesión o tu sesión expiró.\",\"ruta\":\"/api/v1/productos/stock-critico\",\"detalles\":[]}"
+    },
+    {
+      "id": "SEG-02",
+      "method": "GET",
+      "path": "/api/v1/productos/stock-critico",
+      "rol": "JWT",
+      "datos": null,
+      "esperado": "403",
+      "obtenido": 403,
+      "ok": true,
+      "ms": 11,
+      "detalle": "",
+      "respuestaTexto": "{\"timestamp\":\"2026-11-29T19:20:45.2332948\",\"status\":403,\"error\":\"Forbidden\",\"mensaje\":\"No tienes permisos para realizar esta acción.\",\"ruta\":\"/api/v1/productos/stock-critico\",\"detalles\":[]}"
+    },
+    {
+      "id": "SEG-03",
+      "method": "POST",
+      "path": "/api/v1/productos",
+      "rol": "JWT",
+      "datos": {
+        "codigo": "PF-NO",
+        "nombre": "No",
+        "precio": 1,
+        "stock": 1,
+        "stockCritico": 1,
+        "categoriaId": 1
+      },
+      "esperado": "403",
+      "obtenido": 403,
+      "ok": true,
+      "ms": 10,
+      "detalle": "",
+      "respuestaTexto": "{\"timestamp\":\"2026-11-29T19:20:45.2443039\",\"status\":403,\"error\":\"Forbidden\",\"mensaje\":\"No tienes permisos para realizar esta acción.\",\"ruta\":\"/api/v1/productos\",\"detalles\":[]}"
+    },
+    {
+      "id": "SEG-04",
+      "method": "GET",
+      "path": "/api/v1/usuarios",
+      "rol": "JWT",
+      "datos": null,
+      "esperado": "403",
+      "obtenido": 403,
+      "ok": true,
+      "ms": 9,
+      "detalle": "",
+      "respuestaTexto": "{\"timestamp\":\"2026-11-29T19:20:45.2533047\",\"status\":403,\"error\":\"Forbidden\",\"mensaje\":\"No tienes permisos para realizar esta acción.\",\"ruta\":\"/api/v1/usuarios\",\"detalles\":[]}"
+    },
+    {
+      "id": "PUB-01",
+      "method": "GET",
+      "path": "/api/v1/estado",
+      "rol": "ANÓNIMO",
+      "datos": null,
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 10,
+      "detalle": "",
+      "respuestaTexto": "{\"fecha\":\"2026-11-29T19:20:45.262918200\",\"servicio\":\"AromaEsencial API\",\"estado\":\"OK\",\"version\":\"v1\"}"
+    },
+    {
+      "id": "PUB-02",
+      "method": "GET",
+      "path": "/api/v1/productos",
+      "rol": "ANÓNIMO",
+      "datos": null,
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 34,
+      "detalle": "Productos devueltos: 16",
+      "respuestaTexto": "[{\"id\":1,\"codigo\":\"PF-016\",\"nombre\":\"Dark Cedar\",\"descripcion\":\"Notas amaderadas con cacao, musk y un acabado elegante.\",\"precio\":96000,\"stock\":13,\"stockCritico\":5,\"enStockCritico\":false,\"imagen\":\"/images/perfumes/dark-cedar.png\",\"oferta\":true,\"categoriaId\":1,\"categoriaNombre\":\"Hombre\"},{\"id\":2,\"codigo\":\"PF-001\",\"nombre\":\"Classic Wood\",\"descripcion\":\"Notas de cedro y sándalo con un aroma limpio y versátil.\",\"precio\":58000,\"stock\":24,\"stockCritico\":5,\"enStockCritico\":false,\"imagen\":\"/images/perfumes/classic-wood.png\",\"oferta\":false,\"categoriaId\":1,\"categoriaNombre\":\"Hombre\"},{\"id\":3,\"codigo\":\"PF-002\",\"nombre\":\"Urban Edge\",\"descripcion\":\"Frescura especiada para un estilo moderno y sobrio.\",\"precio\":62000,\"stock\":18,\"stockCritico\":5,\"enStockCritico\":false,\"imagen\":\"/images/perfumes/urban-edge.png\",\"oferta\":false,\"categoriaId\":1,\"categoriaNombre\":\"Hombre\"},{\"id\":4,\"codigo\":\"PF-003\",\"nombre\":\"Silver Musk\",\"descripcion\":\"Un aroma limpio, elegante y equilibrado para todo día.\",\"precio\":68000,\"stock\":12,\"stockCritico\":5,\"enStockCritico\":false,\"imagen\":\"/images/perfumes/silver-musk.png\",\"oferta\":false,\"categoriaId\":1,\"categoriaNombre\":\"Hombre\"},{\"id\":5,\"codigo\":\"PF-004\",\"nombre\":\"Night Move\",\"descripcion\":\"Especias suaves y madera con un acabado intenso.\",\"precio\":72000,\"stock\":9,\"stockCritico\":5,\"enStockCritico\":false,\"imagen\":\"/images/perfumes/night-move.png\",\"oferta\":true,\"categoriaId\":1,\"categoriaNombre\":\"Hombre\"},{\"id\":6,\"codigo\":\"PF-005\",\"nombre\":\"Cedar Luxe\",\"descripcion\":\"Un perfume sofisticado con notas cálidas y persistentes.\",\"precio\":79000,\"stock\":4,\"stockCritico\":5,\"enS\n… (recortado)"
+    },
+    {
+      "id": "PUB-03",
+      "method": "GET",
+      "path": "/api/v1/categorias",
+      "rol": "ANÓNIMO",
+      "datos": null,
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 14,
+      "detalle": "",
+      "respuestaTexto": "[{\"id\":1,\"nombre\":\"Hombre\",\"descripcion\":\"Fragancias masculinas\"},{\"id\":2,\"nombre\":\"Mujer\",\"descripcion\":\"Fragancias femeninas\"},{\"id\":3,\"nombre\":\"Unisex\",\"descripcion\":\"Fragancias para todos\"}]"
+    },
+    {
+      "id": "ERR-01",
+      "method": "GET",
+      "path": "/api/v1/productos/999999",
+      "rol": "ANÓNIMO",
+      "datos": null,
+      "esperado": "404",
+      "obtenido": 404,
+      "ok": true,
+      "ms": 13,
+      "detalle": "",
+      "respuestaTexto": "{\"timestamp\":\"2026-11-29T19:20:45.3236962\",\"status\":404,\"error\":\"Not Found\",\"mensaje\":\"Producto no encontrado con id: 999999\",\"ruta\":\"/api/v1/productos/999999\",\"detalles\":[]}"
+    },
+    {
+      "id": "ERR-02",
+      "method": "POST",
+      "path": "/api/v1/productos",
+      "rol": "JWT",
+      "datos": {
+        "codigo": "PF-INVALIDO",
+        "nombre": "",
+        "precio": 0,
+        "stock": -1,
+        "stockCritico": null,
+        "categoriaId": null
+      },
+      "esperado": "400",
+      "obtenido": 400,
+      "ok": true,
+      "ms": 17,
+      "detalle": "",
+      "respuestaTexto": "{\"timestamp\":\"2026-11-29T19:20:45.3377926\",\"status\":400,\"error\":\"Bad Request\",\"mensaje\":\"Los datos enviados no son válidos.\",\"ruta\":\"/api/v1/productos\",\"detalles\":[\"categoriaId: La categoría es obligatoria\",\"stock: El stock no puede ser negativo\",\"precio: El precio debe ser mayor a 0\",\"stockCritico: El stock crítico es obligatorio\",\"nombre: El nombre es obligatorio\"]}"
+    },
+    {
+      "id": "CRUD-01",
+      "method": "POST",
+      "path": "/api/v1/categorias",
+      "rol": "JWT",
+      "datos": {
+        "nombre": "QA Temporal 45343",
+        "descripcion": "Categoría temporal de la batería QA"
+      },
+      "esperado": "201",
+      "obtenido": 201,
+      "ok": true,
+      "ms": 28,
+      "detalle": "",
+      "respuestaTexto": "{\"id\":5,\"nombre\":\"QA Temporal 45343\",\"descripcion\":\"Categoría temporal de la batería QA\"}"
+    },
+    {
+      "id": "CRUD-02",
+      "method": "POST",
+      "path": "/api/v1/productos",
+      "rol": "JWT",
+      "datos": {
+        "codigo": "PF-QA-845371",
+        "nombre": "Perfume QA Temporal",
+        "descripcion": "Creado por la batería de pruebas QA",
+        "precio": 39990,
+        "stock": 8,
+        "stockCritico": 2,
+        "imagen": "",
+        "oferta": false,
+        "categoriaId": 5
+      },
+      "esperado": "201",
+      "obtenido": 201,
+      "ok": true,
+      "ms": 25,
+      "detalle": "",
+      "respuestaTexto": "{\"id\":18,\"codigo\":\"PF-QA-845371\",\"nombre\":\"Perfume QA Temporal\",\"descripcion\":\"Creado por la batería de pruebas QA\",\"precio\":39990,\"stock\":8,\"stockCritico\":2,\"enStockCritico\":false,\"imagen\":\"\",\"oferta\":false,\"categoriaId\":5,\"categoriaNombre\":\"QA Temporal 45343\"}"
+    },
+    {
+      "id": "CRUD-03",
+      "method": "PUT",
+      "path": "/api/v1/productos/18",
+      "rol": "JWT",
+      "datos": {
+        "codigo": "PF-QA-845371",
+        "nombre": "Perfume QA Actualizado",
+        "descripcion": "Actualizado por la batería de pruebas QA",
+        "precio": 42990,
+        "stock": 9,
+        "stockCritico": 2,
+        "imagen": "",
+        "oferta": false,
+        "categoriaId": 5
+      },
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 32,
+      "detalle": "",
+      "respuestaTexto": "{\"id\":18,\"codigo\":\"PF-QA-845371\",\"nombre\":\"Perfume QA Actualizado\",\"descripcion\":\"Actualizado por la batería de pruebas QA\",\"precio\":42990,\"stock\":9,\"stockCritico\":2,\"enStockCritico\":false,\"imagen\":\"\",\"oferta\":false,\"categoriaId\":5,\"categoriaNombre\":\"QA Temporal 45343\"}"
+    },
+    {
+      "id": "CRUD-04",
+      "method": "GET",
+      "path": "/api/v1/productos/18",
+      "rol": "ANÓNIMO",
+      "datos": null,
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 14,
+      "detalle": "",
+      "respuestaTexto": "{\"id\":18,\"codigo\":\"PF-QA-845371\",\"nombre\":\"Perfume QA Actualizado\",\"descripcion\":\"Actualizado por la batería de pruebas QA\",\"precio\":42990,\"stock\":9,\"stockCritico\":2,\"enStockCritico\":false,\"imagen\":\"\",\"oferta\":false,\"categoriaId\":5,\"categoriaNombre\":\"QA Temporal 45343\"}"
+    },
+    {
+      "id": "COMP-01",
+      "method": "POST",
+      "path": "/api/v1/boletas",
+      "rol": "JWT",
+      "datos": {
+        "usuarioId": 3,
+        "items": [
+          {
+            "productoId": 1,
+            "cantidad": 1
+          }
+        ],
+        "cupon": null,
+        "metodoPago": "Tarjeta",
+        "metodoEnvio": "retiro",
+        "direccionEnvio": null,
+        "region": null,
+        "comuna": null,
+        "telefono": null
+      },
+      "esperado": "201",
+      "obtenido": 201,
+      "ok": true,
+      "ms": 41,
+      "detalle": "",
+      "respuestaTexto": "{\"id\":2,\"usuarioId\":3,\"nombreCliente\":\"Cliente Demo\",\"correoCliente\":\"cliente@duoc.cl\",\"fecha\":\"2026-11-29T19:20:45.4578417\",\"estado\":\"CONFIRMADA\",\"subtotal\":96000,\"descuento\":0,\"costoEnvio\":0,\"total\":96000,\"cupon\":null,\"metodoPago\":\"Tarjeta\",\"metodoEnvio\":\"retiro\",\"direccionEnvio\":null,\"region\":null,\"comuna\":null,\"telefono\":null,\"detalles\":[{\"id\":2,\"productoId\":1,\"codigoProducto\":\"PF-016\",\"nombreProducto\":\"Dark Cedar\",\"cantidad\":1,\"precioUnitario\":96000,\"subtotal\":96000}]}"
+    },
+    {
+      "id": "COMP-02",
+      "method": "GET",
+      "path": "/api/v1/boletas/2",
+      "rol": "JWT",
+      "datos": null,
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 28,
+      "detalle": "",
+      "respuestaTexto": "{\"id\":2,\"usuarioId\":3,\"nombreCliente\":\"Cliente Demo\",\"correoCliente\":\"cliente@duoc.cl\",\"fecha\":\"2026-11-29T19:20:45.457842\",\"estado\":\"CONFIRMADA\",\"subtotal\":96000,\"descuento\":0,\"costoEnvio\":0,\"total\":96000,\"cupon\":null,\"metodoPago\":\"Tarjeta\",\"metodoEnvio\":\"retiro\",\"direccionEnvio\":null,\"region\":null,\"comuna\":null,\"telefono\":null,\"detalles\":[{\"id\":2,\"productoId\":1,\"codigoProducto\":\"PF-016\",\"nombreProducto\":\"Dark Cedar\",\"cantidad\":1,\"precioUnitario\":96000,\"subtotal\":96000}]}"
+    },
+    {
+      "id": "COMP-03",
+      "method": "PATCH",
+      "path": "/api/v1/boletas/2/estado",
+      "rol": "JWT",
+      "datos": {
+        "estado": "EN_PREPARACION"
+      },
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 457,
+      "detalle": "",
+      "respuestaTexto": "{\"id\":2,\"usuarioId\":3,\"nombreCliente\":\"Cliente Demo\",\"correoCliente\":\"cliente@duoc.cl\",\"fecha\":\"2026-11-29T19:20:45.457842\",\"estado\":\"EN_PREPARACION\",\"subtotal\":96000,\"descuento\":0,\"costoEnvio\":0,\"total\":96000,\"cupon\":null,\"metodoPago\":\"Tarjeta\",\"metodoEnvio\":\"retiro\",\"direccionEnvio\":null,\"region\":null,\"comuna\":null,\"telefono\":null,\"detalles\":[{\"id\":2,\"productoId\":1,\"codigoProducto\":\"PF-016\",\"nombreProducto\":\"Dark Cedar\",\"cantidad\":1,\"precioUnitario\":96000,\"subtotal\":96000}]}"
+    },
+    {
+      "id": "SEG-05",
+      "method": "PATCH",
+      "path": "/api/v1/boletas/2/estado",
+      "rol": "JWT",
+      "datos": {
+        "estado": "ENTREGADA"
+      },
+      "esperado": "403",
+      "obtenido": 403,
+      "ok": true,
+      "ms": 17,
+      "detalle": "",
+      "respuestaTexto": "{\"timestamp\":\"2026-11-29T19:20:45.9825104\",\"status\":403,\"error\":\"Forbidden\",\"mensaje\":\"No tienes permisos para realizar esta acción.\",\"ruta\":\"/api/v1/boletas/2/estado\",\"detalles\":[]}"
+    },
+    {
+      "id": "COMP-04",
+      "method": "GET",
+      "path": "/api/v1/boletas",
+      "rol": "JWT",
+      "datos": null,
+      "esperado": "200",
+      "obtenido": 200,
+      "ok": true,
+      "ms": 31,
+      "detalle": "",
+      "respuestaTexto": "[{\"id\":2,\"usuarioId\":3,\"nombreCliente\":\"Cliente Demo\",\"correoCliente\":\"cliente@duoc.cl\",\"fecha\":\"2026-11-29T19:20:45.457842\",\"estado\":\"EN_PREPARACION\",\"subtotal\":96000,\"descuento\":0,\"costoEnvio\":0,\"total\":96000,\"cupon\":null,\"metodoPago\":\"Tarjeta\",\"metodoEnvio\":\"retiro\",\"direccionEnvio\":null,\"region\":null,\"comuna\":null,\"telefono\":null,\"detalles\":[{\"id\":2,\"productoId\":1,\"codigoProducto\":\"PF-016\",\"nombreProducto\":\"Dark Cedar\",\"cantidad\":1,\"precioUnitario\":96000,\"subtotal\":96000}]},{\"id\":1,\"usuarioId\":3,\"nombreCliente\":\"Cliente Demo\",\"correoCliente\":\"cliente@duoc.cl\",\"fecha\":\"2026-11-29T19:15:56.830699\",\"estado\":\"EN_PREPARACION\",\"subtotal\":96000,\"descuento\":0,\"costoEnvio\":0,\"total\":96000,\"cupon\":null,\"metodoPago\":\"Tarjeta\",\"metodoEnvio\":\"retiro\",\"direccionEnvio\":null,\"region\":null,\"comuna\":null,\"telefono\":null,\"detalles\":[{\"id\":1,\"productoId\":1,\"codigoProducto\":\"PF-016\",\"nombreProducto\":\"Dark Cedar\",\"cantidad\":1,\"precioUnitario\":96000,\"subtotal\":96000}]}]"
+    },
+    {
+      "id": "ERR-03",
+      "method": "POST",
+      "path": "/api/v1/boletas",
+      "rol": "JWT",
+      "datos": {
+        "usuarioId": 3,
+        "items": [
+          {
+            "productoId": 999999,
+            "cantidad": 1
+          }
+        ],
+        "cupon": null,
+        "metodoPago": "Tarjeta",
+        "metodoEnvio": "retiro"
+      },
+      "esperado": "400/404",
+      "obtenido": 404,
+      "ok": true,
+      "ms": 24,
+      "detalle": "",
+      "respuestaTexto": "{\"timestamp\":\"2026-11-29T19:20:46.0378388\",\"status\":404,\"error\":\"Not Found\",\"mensaje\":\"Producto no encontrado con id: 999999\",\"ruta\":\"/api/v1/boletas\",\"detalles\":[]}"
+    },
+    {
+      "id": "LIM-01",
+      "method": "DELETE",
+      "path": "/api/v1/productos/18",
+      "rol": "JWT",
+      "datos": null,
+      "esperado": "204",
+      "obtenido": 204,
+      "ok": true,
+      "ms": 36,
+      "detalle": "",
+      "respuestaTexto": ""
+    },
+    {
+      "id": "LIM-02",
+      "method": "DELETE",
+      "path": "/api/v1/categorias/5",
+      "rol": "JWT",
+      "datos": null,
+      "esperado": "204",
+      "obtenido": 204,
+      "ok": true,
+      "ms": 35,
+      "detalle": "",
+      "respuestaTexto": ""
+    }
+  ]
+}
