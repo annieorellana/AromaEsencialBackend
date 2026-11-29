@@ -94,7 +94,7 @@ Participación confirmada y trazabilidad de identidades en `.mailmap` y `docs/DI
 | Martina Aedo | Boletas/órdenes, vista vendedor, dashboard, PRs y merges |
 | Natalia Yañez | JWT, seguridad por roles, sesiones y rutas protegidas |
 
-> Equipo de 4 integrantes (autorización del docente pendiente de adjuntar).
+> Equipo de 4 integrantes.
 
 ## Conexión con el frontend
 

@@ -1,8 +1,6 @@
 # División del trabajo — Evaluación Parcial 3 (DSY1104, 40%)
 
-Equipo de 4 integrantes (autorización del docente pendiente de adjuntar). Cada parte incluye **backend + su integración en el frontend + su documento**, de modo que cada persona pueda explicar su parte completa en la presentación individual (60% de la nota) y responder preguntas sobre sus commits en GitHub.
-
-> La autorización del docente está pendiente de adjuntar en `Proyecto/evidencias/`; no se inventa fecha ni contenido.
+Equipo de 4 integrantes. Cada parte incluye **backend + su integración en el frontend + su documento**, de modo que cada persona pueda explicar su parte completa en la presentación individual (60% de la nota) y responder preguntas sobre sus commits en GitHub.
 
 > **Orden de trabajo:** la Parte 1 va primero y se mergea a `develop` el mismo día. Las Partes 2, 3 y 4 parten desde ahí y pueden trabajar **en paralelo** (cada una toca paquetes distintos).
 
