@@ -3,7 +3,7 @@
 Backend REST de la tienda de perfumes **AromaEsencial** · DSY1104 Desarrollo Fullstack II · Evaluación Parcial 3.
 Frontend: repositorio `AromaEsencialReact`.
 
-**Stack:** Java 17 · Spring Boot 3.5 · Spring Data JPA · Spring Security + JWT · MySQL/H2 · Swagger (springdoc) · Maven Wrapper.
+**Stack:** Java 17 · Spring Boot 3.5 · Spring Data JPA · Spring Security + JWT · MySQL 8.0 (H2 solo en pruebas) · Swagger (springdoc) · Maven Wrapper.
 
 ## Cómo ejecutarlo
 
@@ -20,19 +20,23 @@ $env:DB_USER = "root"
 $env:DB_PASSWORD = "tu_clave"
 ```
 
-### 2. Opción A — base H2 en memoria (sin MySQL)
-
-```powershell
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
-```
-
-### 3. Opción B — MySQL
+### 2. Base por defecto — MySQL 8.0 (usada en la revalidación y en las capturas)
 
 Con MySQL en el puerto 3306 (la base `aromaesencial` se crea sola):
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
+
+También puede usarse `..\iniciar-backend.ps1`, que toma `DB_PASSWORD` del entorno, `CORS_ORIGINS=http://localhost:3000,http://localhost:3001,http://localhost:5173` y `COOKIE_SECURE=false`.
+
+### 3. Perfil H2 — solo para pruebas o arranque sin MySQL
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
+
+Este perfil **no se usó** para las capturas ni para la verificación final sobre base real.
 
 Al iniciar, el `DataSeeder` carga 3 categorías, 16 perfumes y un usuario por rol.
 
@@ -51,7 +55,7 @@ Al iniciar, el `DataSeeder` carga 3 categorías, 16 perfumes y un usuario por ro
 .\mvnw.cmd -B clean test
 ```
 
-Estado verificado: **71 pruebas, 0 fallos, 0 errores** (JUnit 5 + Mockito + MockMvc/H2).
+Estado verificado: **71 pruebas, 0 fallos, 0 errores** (JUnit 5 + Mockito + MockMvc/H2). Además, la API corriendo sobre MySQL 8.0.46 pasó **21 comprobaciones manuales, 0 fallos**.
 
 ## Seguridad y contrato
 
@@ -90,7 +94,7 @@ Participación confirmada y trazabilidad de identidades en `.mailmap` y `docs/DI
 | Martina Aedo | Boletas/órdenes, vista vendedor, dashboard, PRs y merges |
 | Natalia Yañez | JWT, seguridad por roles, sesiones y rutas protegidas |
 
-> Equipo de 4 integrantes, con autorización del docente. La evidencia de autorización se solicita en `Proyecto/evidencias/`.
+> Equipo de 4 integrantes (autorización del docente pendiente de adjuntar).
 
 ## Conexión con el frontend
 

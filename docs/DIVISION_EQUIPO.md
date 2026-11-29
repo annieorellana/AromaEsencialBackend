@@ -1,8 +1,8 @@
 # División del trabajo — Evaluación Parcial 3 (DSY1104, 40%)
 
-Equipo de 4 integrantes, con autorización del docente. Cada parte incluye **backend + su integración en el frontend + su documento**, de modo que cada persona pueda explicar su parte completa en la presentación individual (60% de la nota) y responder preguntas sobre sus commits en GitHub.
+Equipo de 4 integrantes (autorización del docente pendiente de adjuntar). Cada parte incluye **backend + su integración en el frontend + su documento**, de modo que cada persona pueda explicar su parte completa en la presentación individual (60% de la nota) y responder preguntas sobre sus commits en GitHub.
 
-> La evidencia de la autorización del docente se solicita en `Proyecto/evidencias/`; no se inventa fecha ni contenido.
+> La autorización del docente está pendiente de adjuntar en `Proyecto/evidencias/`; no se inventa fecha ni contenido.
 
 > **Orden de trabajo:** la Parte 1 va primero y se mergea a `develop` el mismo día. Las Partes 2, 3 y 4 parten desde ahí y pueden trabajar **en paralelo** (cada una toca paquetes distintos).
 
@@ -19,8 +19,8 @@ Equipo de 4 integrantes, con autorización del docente. Cada parte incluye **bac
 
 Cubre: **IE3.1.1** (backend con BD, lógica de negocio y modelos) e **IE3.1.2** (describirlo en la presentación).
 
-- [x] Proyecto Spring Boot con todas las dependencias del equipo (JPA, Security, JWT, Swagger, MySQL/H2).
-- [x] Conexión a MySQL (variables de entorno) y perfil `h2` para correr sin instalar MySQL.
+- [x] Proyecto Spring Boot con todas las dependencias del equipo (JPA, Security, JWT, Swagger, MySQL 8.0).
+- [x] Conexión a MySQL por variables de entorno; el perfil `h2` queda solo para pruebas/arranque sin MySQL.
 - [x] Entidades según la Figura 1: `Usuario`, `Boleta`, `DetalleBoleta`, `Producto`, `Categoria` (+ enums `Rol`, `EstadoBoleta`).
 - [x] Repositorios con consultas útiles para las otras partes (stock crítico, ofertas, boletas por usuario…).
 - [x] Swagger (`/swagger-ui.html`) con esquema de seguridad Bearer listo.
