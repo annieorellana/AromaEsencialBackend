@@ -28,7 +28,7 @@ Con MySQL en el puerto 3306 (la base `aromaesencial` se crea sola):
 .\mvnw.cmd spring-boot:run
 ```
 
-También puede usarse `..\iniciar-backend.ps1`, que toma `DB_PASSWORD` del entorno, `CORS_ORIGINS=http://localhost:3000,http://localhost:3001,http://localhost:5173` y `COOKIE_SECURE=false`.
+Para ejecutar con MySQL, usa los comandos `$env:JWT_SECRET`, `$env:DB_USER`, `$env:DB_PASSWORD` y `.\mvnw.cmd spring-boot:run` indicados en las secciones 1 y 2.
 
 ### 3. Perfil H2 — solo para pruebas o arranque sin MySQL
 
